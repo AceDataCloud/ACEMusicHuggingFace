@@ -5,7 +5,8 @@ import { createMediaClient } from "./runtime.mjs";
 const $ = (id) => document.getElementById(id), slug = document.documentElement.dataset.service;
 const profile = PROFILES[slug];
 if (!profile) throw new Error("Invalid packaged service profile.");
-const session = new TaskSession(createMediaClient(slug));
+const client = createMediaClient(slug);
+const session = new TaskSession(client);
 $("title").textContent = profile.title; $("description").textContent = profile.description;
 $("scope").textContent = profile.scope;
 $("allowed-apis").textContent = "Allowed APIs: " + [...profile.generationPaths, profile.taskPath].join(", ");
@@ -65,6 +66,11 @@ function render(result) {
   $("identity").textContent = `Task: ${result.taskId || "synchronous result; inspect request history"}` + (result.traceId ? ` · Trace: ${result.traceId}` : "");
   for (const item of result.media) {
     const card = document.createElement("article"), heading = document.createElement("h3"); heading.textContent = item.title;
+    if (item.kind === "asset") {
+      const detail = document.createElement("p");
+      detail.textContent = item.assetType + " · " + item.status + " · " + item.assetId;
+      card.append(heading, detail); $("media").append(card); continue;
+    }
     if (item.kind === "lyrics") {
       const lyrics = document.createElement("pre");
       lyrics.textContent = item.text;
@@ -101,6 +107,26 @@ $("query-form").addEventListener("submit", (event) => {
 $("generation-form").addEventListener("submit", (event) => {
   event.preventDefault(); if (!session.busy) perform(() => session.generate($("token").value, inputs(), $("acknowledge").checked));
 });
+if (slug === "acemusic") {
+  $("asset-library").hidden = false;
+  const clearAssets = () => { $("asset-results").replaceChildren(); $("asset-message").textContent = ""; };
+  $("token").addEventListener("input", clearAssets);
+  $("clear-token").addEventListener("click", clearAssets);
+  $("asset-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const token = $("token").value;
+    clearAssets(); $("asset-query").disabled = true;
+    try {
+      const assets = await client.assets(token, $("asset-id").value.trim(), $("asset-filter").value, Number($("asset-page").value));
+      if ($("token").value !== token) return;
+      $("asset-message").textContent = assets.length ? "" : "No matching assets.";
+      for (const asset of assets) {
+        const row = document.createElement("li"); row.textContent = [asset.title,asset.assetType,asset.status,asset.assetId].join(" · "); $("asset-results").append(row);
+      }
+    } catch (error) { if ($("token").value === token) $("asset-message").textContent = error.message; }
+    finally { $("asset-query").disabled = false; }
+  });
+}
 $("clear-token").addEventListener("click", () => { $("token").value = ""; });
 $("new-task").addEventListener("click", () => {
   try {

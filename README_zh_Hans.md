@@ -9,3 +9,5 @@
 5. 确认[价格与权限](https://platform.acedata.cloud/services/acemusic?utm_source=huggingface&utm_medium=referral&utm_campaign=evergreen)后再提交创作。保存返回的 `task_id`；网络中断或任务仍在处理时，查询原任务以恢复结果。
 
 [歌曲与参考音频指南](https://docs.acedata.cloud/zh-Hans/guides/acemusic/acemusic_audios.md) · [任务查询指南](https://docs.acedata.cloud/zh-Hans/guides/acemusic/acemusic_tasks.md)
+
+使用素材区按 ID 或分页读取本人素材，查询免费。通过导入操作提交已开放的 MIDI、图片或视频类型和 HTTPS 地址，再将成功导入的素材 ID 与类型用于 v1.1 灵感创作。

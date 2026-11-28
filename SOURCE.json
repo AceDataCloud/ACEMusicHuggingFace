@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/AceDataCloud/SunoHuggingFace",
-  "revision": "8aebab46ef5b7e099fcbb2599758dbc90a2b1292",
-  "archive_sha256": "ebfafde2fa72664413217c26ce41914fcb40f5c99e16f8ff24c81a7ebf258923",
+  "revision": "b9a90146ed39a728cd22663662c2b30892b602e8",
+  "archive_sha256": "f0d1657cdee31ac5d6030881931763424330a448966c9eda7193dbc7678f7e1f",
   "files": [
     "AGENTS.md",
     "LICENSE",

@@ -13,6 +13,11 @@ function fieldText(value, name) {
 
 export function aceMusicRequest(input) {
   const { mode, model } = input;
+  if (mode === "assetUpload") {
+    const url = safeMediaUrl(fieldText(input.assetUrl, "Reference URL"));
+    if (!url || !["midi", "image", "video"].includes(input.assetType)) throw new ServiceError("Choose a reference type and public HTTPS file URL.");
+    return { path: "/acemusic/assets", body: {action:"upload", type:input.assetType, url, async:true} };
+  }
   if (mode === "lyrics") {
     const body = { prompt: fieldText(input.prompt, "Lyrics idea") };
     if (input.style?.trim()) body.style = fieldText(input.style, "Style");
@@ -25,7 +30,13 @@ export function aceMusicRequest(input) {
   }
   if (!["acemusic-v1.1", "acemusic-v1"].includes(model)) throw new ServiceError("Select an ACE Music model.");
   if (mode === "idea") {
-    return { path: AUDIOS, body: { action: "generate", custom: false, model, prompt: fieldText(input.prompt, "Song idea"), async: true } };
+    const body = { action: "generate", custom: false, model, prompt: fieldText(input.prompt, "Song idea"), async: true };
+    if (input.assetId || input.assetType) {
+      if (model !== "acemusic-v1.1" || !["midi","image","video"].includes(input.assetType)) throw new ServiceError("Select the asset type and ACE Music v1.1.");
+      body.asset_id = fieldText(input.assetId, "Owned reference asset ID");
+      body.asset_type = input.assetType;
+    }
+    return { path: AUDIOS, body };
   }
   const body = { action: mode, model, lyric: fieldText(input.lyric, "Lyrics"), style: fieldText(input.style, "Style"), async: true };
   if (mode === "custom") {
@@ -48,6 +59,13 @@ export function aceMusicRequest(input) {
   return { path: AUDIOS, body };
 }
 
+export function assetCard(asset) {
+  if (!asset || typeof asset.id !== "string" || !asset.id || !["midi","image","video"].includes(asset.type)
+    || !["available","expired"].includes(asset.status)) throw new ServiceError("Unexpected asset response.");
+  return {kind:"asset", assetId:asset.id, assetType:asset.type, status:asset.status,
+    title:typeof asset.name === "string" && asset.name ? asset.name.slice(0,200) : asset.type};
+}
+
 export function aceMusicResult(raw, body, taskId) {
   if (body.task_id && taskId && body.task_id !== taskId) throw new ServiceError("Task ID mismatch. Keep the original ID.");
   const state = raw.state || raw.status || body.state || body.status;
@@ -58,6 +76,9 @@ export function aceMusicResult(raw, body, taskId) {
     return { ...result, status: "failed" };
   }
   if (state !== "succeeded" && state !== "partial_failed") return result;
+  if (state === "succeeded" && body.data && !Array.isArray(body.data)) {
+    return {...result,status:state,media:[assetCard(body.data)]};
+  }
   const media = [];
   for (const row of data) {
     if (!row || typeof row !== "object") continue;
