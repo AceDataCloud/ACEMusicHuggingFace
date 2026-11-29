@@ -20,6 +20,14 @@
     <form id="query-form"><label for="task-id">Ace task ID (not the provider's nested result ID)</label><input id="task-id" required autocomplete="off" spellcheck="false" maxlength="200"><button type="submit" id="query">Retrieve same task</button></form>
     <p>Queries are manual, 15 seconds apart. Pending/preview media is hidden; no generation is submitted by this button.</p>
   </section>
+  <section id="asset-library" hidden><h2>Reference assets</h2>
+    <form id="asset-form">
+      <label for="asset-id">Asset ID (leave empty for history)</label><input id="asset-id" maxlength="128" autocomplete="off">
+      <label for="asset-filter">History filter</label><select id="asset-filter"><option value="">All types</option><option>midi</option><option>image</option><option>video</option></select>
+      <label for="asset-page">Page</label><input id="asset-page" type="number" min="1" max="501" value="1">
+      <button id="asset-query" type="submit">Read my assets</button>
+    </form><p id="asset-message" role="status"></p><ul id="asset-results"></ul>
+  </section>
   <details><summary>Create or edit media — uses your Ace balance</summary><section>
     <h2>Configure one request</h2><p id="scope"></p>
     <form id="generation-form"><label for="mode">Operation</label><select id="mode"></select><label for="model">Exact model (no fallback)</label><select id="model"></select><div id="fields"></div>

@@ -1,4 +1,4 @@
-import { aceMusicResult } from "./acemusic.mjs";
+import { aceMusicResult, assetCard } from "./acemusic.mjs";
 import { requestJson, ServiceError, validateToken, validateTaskId, safeMediaUrl } from "../client.mjs";
 import { prepareRequest, PROFILES } from "./services.mjs";
 
@@ -61,7 +61,7 @@ export function normalizeMedia(raw, slug, requestedId = "", retrieved = false) {
 function redact(result, token) {
   if (result.taskId && result.taskId.includes(token)) throw new ServiceError("Unexpected task identity; inspect history.", null, true);
   return { ...result, traceId: result.traceId.replaceAll(token, "[redacted]"),
-    media: result.media.filter(item => !item.url?.includes(token) && !item.trackId?.includes(token)).map(item => {
+    media: result.media.filter(item => !item.url?.includes(token) && !item.trackId?.includes(token) && !item.assetId?.includes(token)).map(item => {
       const clean = { ...item, title: item.title.replaceAll(token, "[redacted]") };
       if (item.kind === "lyrics") clean.text = item.text.replaceAll(token, "[redacted]");
       return clean;
@@ -86,6 +86,18 @@ export function createMediaClient(slug, fetchImpl = globalThis.fetch) {
       } catch {
         throw new ServiceError("Unexpected accepted response. Inspect request history before generating again.", null, true);
       }
+    },
+    async assets(token, id, type, page = 1) {
+      const credential = validateToken(token);
+      if (slug !== "acemusic") throw new ServiceError("This service does not provide reference assets.");
+      if (id && (!validateTaskId(id) || id.includes(credential))) throw new ServiceError("Provide an asset ID.");
+      if (!Number.isInteger(page) || page < 1 || page > 501 || (type && !["midi","image","video"].includes(type))) throw new ServiceError("Invalid asset filter or page.");
+      const body = id ? {action:"retrieve",id} : {action:"retrieve",page,page_size:20,...(type ? {type} : {})};
+      const raw = await requestJson(fetchImpl, "/acemusic/assets", credential, body, false);
+      if (id && (!raw?.success || raw.data?.id !== id)) throw new ServiceError("Asset ID mismatch.");
+      const items = id ? [raw.data] : raw?.items;
+      if (!Array.isArray(items)) throw new ServiceError("Unexpected asset list.");
+      return redact({taskId:"",traceId:"",status:"succeeded",media:items.map(assetCard)},credential).media;
     },
     async retrieve(token, value) {
       const credential = validateToken(token), id = validateTaskId(value);

@@ -35,3 +35,5 @@ Paste an [Ace application API key](https://platform.acedata.cloud/console/applic
 - **Recover results.** Save the task ID immediately and use it for subsequent lookups. After an uncertain submission, check your Ace history before creating another task. No preview audio is presented while the group is processing.
 
 [Song guide](https://docs.acedata.cloud/en/guides/acemusic/acemusic_audios.md) · [Task guide](https://docs.acedata.cloud/en/guides/acemusic/acemusic_tasks.md) · [OpenAPI](https://docs.acedata.cloud/openapi/acemusic.json)
+
+Use Reference assets for free authenticated lookup or paginated history. The import operation accepts an enabled MIDI, image or video type and a public HTTPS URL. Save the original import task, then use its delivered asset ID and type in v1.1 idea mode.
