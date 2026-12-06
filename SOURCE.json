@@ -1,14 +1,13 @@
 {
   "repository": "https://github.com/AceDataCloud/SunoHuggingFace",
-  "revision": "b9a90146ed39a728cd22663662c2b30892b602e8",
-  "archive_sha256": "f0d1657cdee31ac5d6030881931763424330a448966c9eda7193dbc7678f7e1f",
+  "revision": "4009770215c732387065d44abd6374ad4c2a6afd",
+  "archive_sha256": "504eefd922b73f10cb6578db259261b8401ec1d56f448a785bd6bbd7e2786908",
   "files": [
     "AGENTS.md",
     "LICENSE",
     "PRIVACY.md",
     "README.md",
     "README_zh_Hans.md",
-    "assets/create-api-key-en.png",
     "assets/get-api-key-en.png",
     "client.mjs",
     "docs/ACCOUNT_AND_RELEASE.md",
